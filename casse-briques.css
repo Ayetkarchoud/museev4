@@ -1,0 +1,65 @@
+/* « Casser le site » : démolition en place, aucune fenêtre. Réutilise les variables du site. */
+.cb-open { display: grid; place-items: center; }
+.cb-open svg { width: 18px; height: 18px; }
+.btn.cb-open { display: inline-flex; }
+
+html.cb-on, html.cb-on * { cursor: none !important; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+/* Tactile : le doigt balance la boule au lieu de faire défiler (sauf mode « Défiler la page ») */
+html.cb-on { overscroll-behavior: none; overflow-x: hidden; }
+html.cb-on:not(.cb-scroll), html.cb-on:not(.cb-scroll) * { touch-action: none; }
+html.cb-on.cb-scroll, html.cb-on.cb-scroll * { touch-action: pan-y; }
+html.cb-on .cb-hud, html.cb-on .cb-hud * { touch-action: manipulation; }
+/* Secousse de toute la page à chaque gros choc */
+html.cb-shake main, html.cb-shake footer { transform: translate(var(--cb-sx, 0px), var(--cb-sy, 0px)); }
+/* Performance : les flous « verre » sous un écran qui bouge sans cesse coûtent très cher */
+html.cb-on *, html.cb-on *::before, html.cb-on *::after { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+/* Easter egg : paradoxe temporel */
+html.cb-glitch main { animation: cbGlitch .14s steps(2, end) 9; }
+@keyframes cbGlitch {
+  0%   { transform: translate(-5px, 0) skewX(2deg); filter: hue-rotate(90deg) saturate(2); }
+  50%  { transform: translate(6px, -2px) skewX(-3deg); filter: hue-rotate(-60deg) invert(.12); }
+  100% { transform: none; filter: none; }
+}
+html.cb-on .cb-hud, html.cb-on .cb-hud * { cursor: pointer !important; }
+.cb-crack { filter: contrast(1.25) brightness(.82); }
+
+#cbCv { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 65; pointer-events: none; }
+#cbCv[hidden], .cb-hud[hidden], .cb-hint[hidden] { display: none; }
+
+.cb-hud {
+  position: fixed; z-index: 66; left: 50%; bottom: max(14px, env(safe-area-inset-bottom)); transform: translateX(-50%);
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 16px;
+  width: min(94vw, 640px); padding: 12px 18px; border-radius: 22px;
+  background: var(--panel); border: 1px solid var(--edge); color: var(--pearl);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); font-size: .88rem; font-variant-numeric: tabular-nums;
+}
+.cb-meter { flex: 1 1 100%; height: 6px; border-radius: 9px; background: var(--line); overflow: hidden; }
+.cb-meter i { display: block; height: 100%; transform-origin: left; transform: scaleX(0); transition: transform .3s; background: linear-gradient(90deg, var(--ion), var(--gold)); }
+.cb-line b { font: 500 1.3rem/1 var(--serif); color: var(--gold-text); }
+.cb-line #cbCombo { color: var(--accent); font-weight: 600; }
+.cb-hint { flex: 1 1 100%; text-align: center; color: var(--soft); font: italic 300 1rem var(--serif); }
+
+.cb-hud { max-height: 62vh; overflow-y: auto; }
+.cb-row { flex: 1 1 100%; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.cb-row .btn[hidden] { display: none; }
+.cb-line #cbTimer { color: var(--gold-text); font-weight: 600; }
+.cb-meta { flex: 1 1 100%; text-align: center; color: var(--mute); font-size: .76rem; line-height: 1.4; }
+
+.cb-toast {
+  position: fixed; z-index: 67; left: 50%; top: max(78px, calc(env(safe-area-inset-top, 0px) + 70px)); transform: translateX(-50%);
+  max-width: min(92vw, 520px); padding: 10px 20px; border-radius: 99px; text-align: center;
+  background: var(--panel); border: 1px solid var(--gold); color: var(--pearl);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); font-size: .9rem; pointer-events: none;
+}
+.cb-toast[hidden] { display: none; }
+@media (prefers-reduced-motion: no-preference) { .cb-toast { animation: cbToast .35s cubic-bezier(.2, .9, .3, 1.2); } }
+@keyframes cbToast { from { opacity: 0; transform: translate(-50%, -14px); } }
+
+/* Adaptation aux petits écrans et aux doigts */
+@media (max-width: 520px) {
+  .cb-hud { padding: 10px 12px; gap: 6px 10px; border-radius: 18px; font-size: .82rem; }
+  .cb-row .btn { flex: 1 1 calc(33.3% - 8px); padding: 0 8px; font-size: .8rem; }
+  .cb-hint { font-size: .92rem; }
+}
+@media (pointer: coarse) { .cb-hud .btn { min-height: 44px; } }
+@media (max-height: 480px) { .cb-hint, .cb-meta { display: none; } .cb-hud { padding: 8px 12px; } }
